@@ -21,6 +21,12 @@
   #loader .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
   #loader .row:last-child{margin-bottom:0;}
   #loader label{font-size:11px;color:var(--sub);min-width:64px;}
+  .loader-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    appearance:none;border:0;background:transparent;color:inherit;cursor:pointer;padding:0;font:inherit;text-align:left;}
+  .loader-title{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent2);}
+  .loader-chev{font-size:11px;color:var(--sub);font-weight:700;flex:none;}
+  #loader.closed .loader-body{display:none;}
+  #loader .loader-body{margin-top:8px;}
   #vidInput{flex:1;min-width:180px;background:#0a1416;border:1px solid var(--line);border-radius:8px;
     color:var(--text);font-size:13px;padding:9px 10px;}
   .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);
@@ -31,7 +37,7 @@
   #status{flex:none;font-size:12px;line-height:1.6;padding:7px 14px;display:none;}
   #status.ok{display:block;background:#12312a;color:#a9e8c9;}
   #status.ng{display:block;background:#3a1620;color:var(--err);}
-  #notice{flex:none;font-size:11px;line-height:1.7;color:var(--warn);padding:7px 14px;background:#241f10;border-bottom:1px solid var(--line);}
+  #notice{font-size:11px;line-height:1.7;color:var(--warn);padding:7px 10px;background:#241f10;border-radius:8px;margin-bottom:8px;}
   #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none;}
   #playerWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
   #playerEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -44,7 +50,7 @@
   .seg button.on{background:var(--accent);color:#fff;font-weight:700;}
   #ytLink{margin-left:auto;font-size:12px;color:var(--accent2);text-decoration:none;display:none;}
   #subsWrap{position:relative;flex:1;min-height:0;}
-  #subs{height:100%;overflow-y:auto;padding:10px 12px 90px;scroll-behavior:auto;}
+  #subs{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px 48px;scroll-behavior:auto;}
   #subsEmpty{padding:24px 16px;color:var(--sub);font-size:13px;line-height:1.9;}
   .cue{padding:9px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;border:1px solid transparent;border-left:4px solid transparent;}
   .cue:active{background:var(--card);}
@@ -55,28 +61,59 @@
   .cue.active .ja{font-weight:700;}
   body[data-mode="ko"] .cue .ja{display:none;}
   body[data-mode="ja"] .cue .ko{display:none;}
-  #backBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;
+  #backBtn{position:absolute;right:10px;bottom:10px;z-index:5;
     display:none;appearance:none;border:0;cursor:pointer;
     background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
-    font-size:14px;font-weight:700;padding:12px 20px;border-radius:999px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45);}
+    font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:.88;}
   #backBtn.show{display:block;}
-  footer{flex:none;padding:8px 14px;font-size:10.5px;color:var(--sub);line-height:1.6;
-    border-top:1px solid var(--line);background:var(--panel);}
+  .subs-note{font-size:10.5px;color:var(--sub);line-height:1.6;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:4px 0 0;}
   .vmark{display:inline-block;margin-left:6px;padding:0 5px;border-radius:6px;background:#2e7d5b;color:#fff;font-size:9px;vertical-align:1px;}
   .umark{display:inline-block;margin-left:6px;padding:0 5px;border-radius:6px;background:#5a5a3a;color:#fff;font-size:9px;vertical-align:1px;}
-  .legend{flex:none;padding:7px 14px;font-size:10.5px;color:var(--sub);line-height:1.6;background:var(--panel);border-bottom:1px solid var(--line);}
+  .legend{font-size:10.5px;color:var(--sub);line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;}
   .legend .vmark,.legend .umark{margin-left:0;margin-right:2px;}
+
+  /* ===== 勉強モード ===== */
+  .study{flex:none;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);}
+  .study-title{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--accent2);margin:0 0 8px;}
+  .study-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .study-row + .study-row{margin-top:8px;}
+  .tgl{appearance:none;border:1.5px solid var(--line);background:#0a1416;color:var(--sub);font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer;}
+  .tgl.on{background:var(--accent);color:#fff;border-color:transparent;}
+  .study-note{font-size:11px;color:var(--sub);line-height:1.7;margin:8px 0 0;}
+  .study-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    appearance:none;border:0;background:transparent;color:inherit;cursor:pointer;padding:0;font:inherit;text-align:left;}
+  .study-head .study-title{margin:0;}
+  .study-chev{font-size:11px;color:var(--sub);font-weight:700;flex:none;}
+  .study.closed .study-body{display:none;}
+  .study.closed{padding-bottom:10px;}
+  .cue{position:relative;padding-right:42px;}
+  .mark{position:absolute;top:6px;right:8px;appearance:none;border:0;background:transparent;font-size:17px;line-height:1;padding:4px;cursor:pointer;color:var(--sub);opacity:.35;}
+  .cue.marked .mark{color:#E8A13A;opacity:1;}
+  body[data-mode="study"] .cue .ja{display:none;}
+  body[data-mode="study"] .cue.showja .ja{display:block;}
+  .reveal{display:none;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--accent2);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;margin-top:6px;}
+  body[data-mode="study"] .reveal{display:inline-block;}
+  body[data-markfilter="1"] .cue:not(.marked){display:none;}
+  .nomark{display:none;padding:14px 12px;font-size:13px;color:var(--sub);line-height:1.7;}
+  .nomark.show{display:block;}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel);color:var(--text);border:1px solid var(--accent);font-size:13px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:88vw;text-align:center;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 </style>
 </head>
 <body data-mode="both">
 <div id="app">
   <header>
     <h1>🎬 字幕シアター・プレイヤー（雛形）</h1>
-    <p>観たい動画のURLと、AIに作ってもらった字幕ファイル（JSON／SRT）を読み込むと、動画と字幕が同期して流れます。</p>
+    <p>観たい動画のURLと、AIに作ってもらった字幕ファイル（JSON／SRT）を読み込むと、動画と字幕が同期して流れます。韓国語の勉強に使える「勉強モード」（1行リピート／速度変更／★印／訳を隠して表示）も付いています。使わない場合は、そのまま閉じておけば大丈夫です。</p>
   </header>
-  <div id="notice">⚠️ 開き方の注意：このファイルをパソコンやスマホに保存して直接開く（file://）と、YouTubeの仕様で「エラー153」が出て動画が再生できないことがあります。その場合は、httpsで始まるページとして開いてください（例：自分用のホームページスペースに置く／ローカルサーバ経由で開く）。</div>
   <div id="loader">
+    <button type="button" class="loader-head" id="loaderToggle" aria-expanded="true">
+      <span class="loader-title">🎞 動画と字幕の読み込み</span><span class="loader-chev" id="loaderChev">▾ 閉じる</span>
+    </button>
+    <div class="loader-body" id="loaderBody">
+    <div id="notice">⚠️ 開き方の注意：このファイルをパソコンやスマホに保存して直接開く（file://）と、YouTubeの仕様で「エラー153」が出て動画が再生できないことがあります。その場合は、httpsで始まるページとして開いてください（例：自分用のホームページスペースに置く／ローカルサーバ経由で開く）。</div>
     <div class="row">
       <label for="vidInput">動画</label>
       <input id="vidInput" type="text" placeholder="YouTubeのURL、または動画ID">
@@ -91,6 +128,7 @@
         <option value="ja">SRT：日本語のみ</option>
       </select>
     </div>
+    </div>
   </div>
   <div id="status"></div>
   <div id="playerWrap"><div id="player"></div><div id="playerEmpty">上に動画のURLを貼って「動画を読み込む」を押してください</div></div>
@@ -99,22 +137,67 @@
       <button data-m="ko">韓国語</button>
       <button data-m="both" class="on">両方</button>
       <button data-m="ja">日本語</button>
+      <button data-m="study">勉強</button>
     </div>
     <a id="ytLink" href="#" target="_blank" rel="noopener">YouTubeで開く ↗</a>
   </div>
-  <div class="legend"><span class="vmark">音声確認済</span>＝音声を複数の認識方式と照合し、公式字幕と違っていた所を直した行です。<span class="umark">要確認</span>＝聞き取りを確定できなかったため、公式字幕のままにしている行です。</div>
+  <div class="study" id="studyPanel">
+    <button type="button" class="study-head" id="studyToggle" aria-expanded="true">
+      <span class="study-title">📚 勉強モード</span><span class="study-chev" id="studyChev">▾ 閉じる</span>
+    </button>
+    <div class="study-body" id="studyBody">
+    <div class="study-row">
+      <button type="button" class="tgl" id="repeatBtn" aria-pressed="false">🔁 今の行をリピート</button>
+      <div class="seg" id="rateSeg" role="group" aria-label="再生速度">
+        <button type="button" data-r="0.75">0.75倍</button>
+        <button type="button" data-r="1" class="on">1倍</button>
+        <button type="button" data-r="1.25">1.25倍</button>
+      </div>
+    </div>
+    <div class="study-row">
+      <button type="button" class="tgl" id="markFilterBtn" aria-pressed="false">★ 印つきだけ見る</button>
+      <button type="button" class="tgl" id="exportBtn">★ 印つきを書き出す</button>
+    </div>
+    <p class="study-note">表示を「勉強」にすると韓国語だけが先に出て、行ごとに「訳を見る」で日本語を開けます。★印は端末に保存されます。</p>
+    </div>
+  </div>
   <div id="subsWrap">
-    <div id="subs"><div id="subsEmpty">字幕ファイル（JSONまたはSRT）を読み込むと、ここに字幕が並びます。字幕の行をタップすると、その場面へジャンプします。字幕エリアを手でスクロールすると自動追従が止まり、「今の再生位置に戻る」ボタンが出ます。</div></div>
+    <div id="subs"><div class="legend" id="legendEl"><span class="vmark">音声確認済</span>＝音声を複数の認識方式と照合し、公式字幕と違っていた所を直した行です。<span class="umark">要確認</span>＝聞き取りを確定できなかったため、公式字幕のままにしている行です。</div><div id="subsEmpty">字幕ファイル（JSONまたはSRT）を読み込むと、ここに字幕が並びます。字幕の行をタップすると、その場面へジャンプします。字幕エリアを手でスクロールすると自動追従が止まり、「今の再生位置に戻る」ボタンが出ます。</div></div>
     <button id="backBtn" type="button">今の再生位置に戻る ↓</button>
   </div>
-  <footer>この字幕は、公式字幕をもとにAIが音声と照合し、翻訳したものです。公式字幕ではありません。動画は公式の埋め込みプレイヤーで再生しています。</footer>
+  <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
 var subsEl = document.getElementById('subs');
 var backBtn = document.getElementById('backBtn');
 var statusEl = document.getElementById('status');
+var legendEl = document.getElementById('legendEl');
 var CUES = [];
 var currentIdx = -1;
+
+/* ---------- 勉強モード：状態と印データ ---------- */
+var VIDEO_ID = '';
+var MARKS_KEY = 'moa-theater-marks-v1';
+var marks = {}; try{ var _mj = JSON.parse(localStorage.getItem(MARKS_KEY) || '{}'); if(_mj && typeof _mj === 'object') marks = _mj; }catch(e){}
+var markSet = {};
+var repeatOn = false, repeatIdx = -1, lastLoopSeek = 0, rateVal = 1, rateApplied = null, markFilter = false;
+function loadMarkSet(){
+  markSet = {};
+  (marks[VIDEO_ID] || []).forEach(function(v){ markSet[v] = true; });
+}
+function saveMarks(){ try{ marks[VIDEO_ID] = Object.keys(markSet).map(function(k){ return parseFloat(k); }).sort(function(a, b){ return a - b; }); localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }catch(e){} }
+function markedCount(){ return Object.keys(markSet).length; }
+function refreshCueMarks(){
+  CUES.forEach(function(c, i){
+    var el = document.getElementById('cue' + i);
+    if(el) el.classList.toggle('marked', !!markSet[c.s]);
+  });
+  updateNoMark();
+}
+var toastTimer = null;
+function toast(m){ var el = document.getElementById('toast'); if(!el) return; el.textContent = m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600); }
+function updateNoMark(){ var nm = document.getElementById('noMark'); if(!nm) return; nm.classList.toggle('show', markFilter && markedCount() === 0); }
+loadMarkSet();
 
 function setStatus(msg, ok){
   statusEl.textContent = msg;
@@ -142,6 +225,9 @@ function onYouTubeIframeAPIReady(){
   if(pendingVideoId){ createPlayer(pendingVideoId); pendingVideoId = null; }
 }
 function createPlayer(id){
+  VIDEO_ID = id;
+  loadMarkSet();
+  refreshCueMarks();
   document.getElementById('playerEmpty').style.display = 'none';
   if(window.__player && __player.loadVideoById){
     __player.loadVideoById(id);
@@ -160,6 +246,7 @@ document.getElementById('loadVidBtn').addEventListener('click', function(){
   var id = parseVideoId(document.getElementById('vidInput').value);
   if(!id){ setStatus('動画のURLまたはIDを読み取れませんでした。YouTubeの動画ページのURLをそのまま貼ってください。', false); return; }
   setStatus('動画を読み込みました（ID: ' + id + '）', true);
+  VIDEO_ID = id; loadMarkSet(); refreshCueMarks(); maybeCollapseLoader();
   if(ytReady) createPlayer(id); else pendingVideoId = id;
 });
 document.getElementById('vidInput').addEventListener('keydown', function(ev){
@@ -170,6 +257,8 @@ document.getElementById('vidInput').addEventListener('keydown', function(ev){
 function renderCues(){
   subsEl.innerHTML = '';
   currentIdx = -1;
+  if(legendEl) subsEl.appendChild(legendEl);
+  var nmEl = document.createElement('p'); nmEl.className = 'nomark'; nmEl.id = 'noMark'; nmEl.textContent = 'まだ印が付いた行がありません。行の右上の ★ を押すと印が付きます。'; subsEl.appendChild(nmEl);
   CUES.forEach(function(c, i){
     var d = document.createElement('div'); d.className = 'cue'; d.id = 'cue' + i; d.dataset.start = c.s;
     d.innerHTML = '<div class="t">' + fmt(c.s) + '</div><div class="ko"></div><div class="ja"></div>';
@@ -178,12 +267,32 @@ function renderCues(){
     if(c.u){ var ub = document.createElement('span'); ub.className = 'umark'; ub.textContent = '要確認'; tEl.appendChild(ub); }
     d.querySelector('.ko').textContent = c.ko || '';
     d.querySelector('.ja').textContent = c.ja || '';
+    if(markSet[c.s]) d.classList.add('marked');
+    var rv = document.createElement('button'); rv.type = 'button'; rv.className = 'reveal'; rv.textContent = '訳を見る';
+    rv.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var open = d.classList.toggle('showja');
+      rv.textContent = open ? '訳を隠す' : '訳を見る';
+    });
+    d.appendChild(rv);
+    var mk = document.createElement('button'); mk.type = 'button'; mk.className = 'mark'; mk.textContent = '★'; mk.setAttribute('aria-label', 'この行に印をつける');
+    mk.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if(markSet[c.s]){ delete markSet[c.s]; d.classList.remove('marked'); }
+      else { markSet[c.s] = true; d.classList.add('marked'); }
+      saveMarks(); updateNoMark();
+    });
+    d.appendChild(mk);
     d.addEventListener('click', function(){
       if(window.__player && __player.seekTo){ __player.seekTo(c.s, true); __player.playVideo(); }
+      repeatIdx = i;
       setFollow(true); scrollToCue(i, true);
     });
     subsEl.appendChild(d);
   });
+  var endNote = document.createElement('div'); endNote.className = 'subs-note'; endNote.textContent = '字幕の行をタップすると、その場面へジャンプします。字幕エリアを手でスクロールすると自動追従が止まり、「今の再生位置に戻る」ボタンが出ます。この字幕は、公式字幕をもとにAIが音声と照合し、翻訳したものです。公式字幕ではありません。動画は公式の埋め込みプレイヤーで再生しています。';
+  subsEl.appendChild(endNote);
+  updateNoMark();
 }
 
 /* ---------- 表示モード切替 ---------- */
@@ -195,7 +304,17 @@ document.getElementById('modeSeg').addEventListener('click', function(ev){
 
 /* ---------- 自動追従の制御 ---------- */
 var follow = true, programmatic = false, progTimer = null, progTarget = null, lastProgEnd = 0;
-function setFollow(v){ follow = v; backBtn.classList.toggle('show', !v); }
+function cueVisible(i){
+  if(i < 0) return false;
+  var el = document.getElementById('cue' + i); if(!el) return false;
+  var r = el.getBoundingClientRect(), c = subsEl.getBoundingClientRect();
+  return r.bottom > c.top + 2 && r.top < c.bottom - 2;
+}
+function updateBackBtn(){
+  backBtn.classList.toggle('show', !follow && currentIdx >= 0 && !cueVisible(currentIdx));
+}
+function setFollow(v){ follow = v; updateBackBtn(); }
+window.addEventListener('resize', updateBackBtn);
 function scrollToCue(i, smooth){
   var el = document.getElementById('cue' + i); if(!el) return;
   var target = Math.max(0, el.offsetTop - subsEl.clientHeight * 0.32);
@@ -213,6 +332,7 @@ subsEl.addEventListener('scroll', function(){
   }
   if(Date.now() - lastProgEnd < 500) return;
   if(follow) setFollow(false);
+  updateBackBtn();
 }, {passive:true});
 backBtn.addEventListener('click', function(){
   setFollow(true);
@@ -229,6 +349,18 @@ function findIdx(t){
 setInterval(function(){
   if(!(window.__player && __player.getCurrentTime)) return;
   var t = __player.getCurrentTime();
+  if(repeatOn){
+    if(repeatIdx < 0) repeatIdx = currentIdx;
+    if(repeatIdx >= 0 && CUES[repeatIdx]){
+      var rc = CUES[repeatIdx];
+      var rend = (typeof rc.e === 'number' && rc.e > rc.s) ? rc.e : ((repeatIdx + 1 < CUES.length) ? CUES[repeatIdx + 1].s : rc.s + 5);
+      if(t >= rend - 0.05 && Date.now() - lastLoopSeek > 800){
+        lastLoopSeek = Date.now();
+        if(__player.seekTo){ try{ __player.seekTo(rc.s, true); }catch(e){} }
+        t = rc.s;
+      }
+    }
+  }
   var idx = findIdx(t);
   if(idx !== currentIdx && idx >= 0){
     if(currentIdx >= 0){ var old = document.getElementById('cue' + currentIdx); if(old) old.classList.remove('active'); }
@@ -236,7 +368,83 @@ setInterval(function(){
     var el = document.getElementById('cue' + idx); if(el) el.classList.add('active');
     if(follow) scrollToCue(idx, false);
   }
+  if(rateApplied !== rateVal && __player.setPlaybackRate){ try{ __player.setPlaybackRate(rateVal); rateApplied = rateVal; }catch(e){} }
+  updateBackBtn();
 }, 250);
+
+/* ---------- 読み込みパネルの折りたたみ ---------- */
+var loaderPanel = document.getElementById('loader');
+var loaderToggle = document.getElementById('loaderToggle');
+var loaderChev = document.getElementById('loaderChev');
+var LOADER_KEY = 'moa-theater-loader-open';
+function setLoader(open){
+  loaderPanel.classList.toggle('closed', !open);
+  loaderToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  loaderChev.textContent = open ? '▾ 閉じる' : '▸ 開く';
+  try{ localStorage.setItem(LOADER_KEY, open ? '1' : '0'); }catch(e){}
+  updateBackBtn();
+}
+var _loaderOpen = true; try{ _loaderOpen = localStorage.getItem(LOADER_KEY) !== '0'; }catch(e){}
+setLoader(_loaderOpen);
+loaderToggle.addEventListener('click', function(){ setLoader(loaderPanel.classList.contains('closed')); });
+function maybeCollapseLoader(){ if(VIDEO_ID && CUES.length) setLoader(false); }
+
+/* ---------- 勉強モードの操作 ---------- */
+var studyPanel = document.getElementById('studyPanel');
+var studyToggle = document.getElementById('studyToggle');
+var studyChev = document.getElementById('studyChev');
+var STUDY_KEY = 'moa-theater-study-open';
+function setStudy(open){
+  studyPanel.classList.toggle('closed', !open);
+  studyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  studyChev.textContent = open ? '▾ 閉じる' : '▸ 開く';
+  try{ localStorage.setItem(STUDY_KEY, open ? '1' : '0'); }catch(e){}
+  updateBackBtn();
+}
+var _studyOpen = true; try{ _studyOpen = localStorage.getItem(STUDY_KEY) !== '0'; }catch(e){}
+setStudy(_studyOpen);
+studyToggle.addEventListener('click', function(){ setStudy(studyPanel.classList.contains('closed')); });
+var repeatBtn = document.getElementById('repeatBtn');
+repeatBtn.addEventListener('click', function(){
+  repeatOn = !repeatOn;
+  repeatIdx = repeatOn ? currentIdx : -1;
+  repeatBtn.classList.toggle('on', repeatOn);
+  repeatBtn.setAttribute('aria-pressed', repeatOn ? 'true' : 'false');
+});
+var rateSeg = document.getElementById('rateSeg');
+rateSeg.addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b) return;
+  rateSeg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  rateVal = parseFloat(b.dataset.r) || 1; rateApplied = null;
+  if(window.__player && __player.setPlaybackRate){ try{ __player.setPlaybackRate(rateVal); rateApplied = rateVal; }catch(e){} }
+});
+var markFilterBtn = document.getElementById('markFilterBtn');
+markFilterBtn.addEventListener('click', function(){
+  markFilter = !markFilter;
+  markFilterBtn.classList.toggle('on', markFilter);
+  markFilterBtn.setAttribute('aria-pressed', markFilter ? 'true' : 'false');
+  if(markFilter) document.body.setAttribute('data-markfilter', '1'); else document.body.removeAttribute('data-markfilter');
+  updateNoMark();
+});
+document.getElementById('exportBtn').addEventListener('click', function(){
+  var out = [];
+  CUES.forEach(function(c){ if(markSet[c.s]) out.push({videoId: VIDEO_ID, start: c.s, ko: c.ko, ja: c.ja}); });
+  if(!out.length){ toast('まだ印が付いた行がありません'); return; }
+  var text = JSON.stringify(out, null, 2);
+  function done(){ toast('印つき ' + out.length + '行をコピーしました'); }
+  function dl(){
+    try{
+      var blob = new Blob([text], {type: 'application/json'});
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'theater-marks-' + (VIDEO_ID || 'video') + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      toast('印つき ' + out.length + '行を書き出しました');
+    }catch(e){}
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, dl); }
+  else dl();
+});
 
 /* ---------- 字幕ファイルの読み込み ---------- */
 function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
@@ -307,6 +515,7 @@ document.getElementById('subFile').addEventListener('change', function(ev){
       CUES = cues;
       renderCues();
       setFollow(true);
+      maybeCollapseLoader();
       setStatus('字幕を読み込みました：' + cues.length + '行', true);
     } else {
       setStatus(err, false);

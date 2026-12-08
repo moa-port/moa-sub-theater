@@ -36,11 +36,11 @@
   .cue.active .ja{font-weight:700;}
   body[data-mode="ko"] .cue .ja{display:none;}
   body[data-mode="ja"] .cue .ko{display:none;}
-  #backBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;
+  #backBtn{position:absolute;right:10px;bottom:10px;z-index:5;
     display:none;appearance:none;border:0;cursor:pointer;
     background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
-    font-size:14px;font-weight:700;padding:12px 20px;border-radius:999px;
-    box-shadow:0 6px 18px rgba(0,0,0,.45);}
+    font-size:11.5px;font-weight:700;padding:7px 12px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);opacity:.88;}
   #backBtn.show{display:block;}
   footer{flex:none;padding:8px 14px;font-size:10.5px;color:var(--sub);line-height:1.6;
     border-top:1px solid var(--line);background:var(--panel);}
@@ -101,7 +101,7 @@
       <button type="button" class="tgl" id="markFilterBtn" aria-pressed="false">★ 印つきだけ見る</button>
       <button type="button" class="tgl" id="exportBtn">★ 印つきを書き出す</button>
     </div>
-    <p class="study-note">表示を「勉強」にすると、韓国語だけが先に出て、行ごとに「訳を見る」で日本語を開けます。行の右上の ★ が印です。印はこの端末に保存されます。</p>
+    <p class="study-note">表示を「勉強」にすると韓国語だけが先に出て、行ごとに「訳を見る」で日本語を開けます。★印は端末に保存されます。</p>
   </div>
   <div id="subsWrap">
     <div id="subs"></div>
@@ -166,7 +166,17 @@ document.getElementById('modeSeg').addEventListener('click',function(ev){
 });
 // 自動追従の制御
 var follow=true, programmatic=false, progTimer=null, progTarget=null, lastProgEnd=0;
-function setFollow(v){ follow=v; backBtn.classList.toggle('show', !v); }
+function cueVisible(i){
+  if(i<0) return false;
+  var el=document.getElementById('cue'+i); if(!el) return false;
+  var r=el.getBoundingClientRect(), c=subsEl.getBoundingClientRect();
+  return r.bottom>c.top+2 && r.top<c.bottom-2;
+}
+function updateBackBtn(){
+  backBtn.classList.toggle('show', !follow && currentIdx>=0 && !cueVisible(currentIdx));
+}
+function setFollow(v){ follow=v; updateBackBtn(); }
+window.addEventListener('resize', updateBackBtn);
 function scrollToCue(i,smooth){
   var el=document.getElementById('cue'+i); if(!el) return;
   var target=Math.max(0, el.offsetTop - subsEl.clientHeight*0.32);
@@ -183,7 +193,8 @@ subsEl.addEventListener('scroll',function(){
     return;
   }
   if(Date.now()-lastProgEnd<500) return;  // プログラム側スクロールの残響を手動と誤判定しない
-  if(follow) setFollow(false);   // 手動スクロール → 追従を一時停止し、戻るボタンを出す
+  if(follow) setFollow(false);   // 手動スクロール → 追従を一時停止（現在行が見えない時だけ戻るボタンを出す）
+  updateBackBtn();
 },{passive:true});
 backBtn.addEventListener('click',function(){
   setFollow(true);
@@ -220,6 +231,7 @@ setInterval(function(){
     if(follow) scrollToCue(idx,false);
   }
   if(rateApplied!==rateVal && __player.setPlaybackRate){ try{ __player.setPlaybackRate(rateVal); rateApplied=rateVal; }catch(e){} }
+  updateBackBtn();
 },250);
 
 // 勉強モードの操作

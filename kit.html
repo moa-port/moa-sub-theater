@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>字幕シアター・キット｜自分のAIで字幕を作る</title>
+<style>
+  :root{
+    --bg:#0d1517; --panel:#132022; --card:#182a2d; --line:#24403f;
+    --text:#eef7f5; --sub:#9fc4bd; --accent:#16b5a3; --accent2:#45bdf2; --warn:#ffd166;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+  h1{font-size:20px;line-height:1.5;margin:6px 0 8px;}
+  h2{font-size:16px;margin:30px 0 10px;padding-left:10px;border-left:4px solid var(--accent);}
+  h3{font-size:14px;margin:18px 0 6px;color:var(--accent2);}
+  p,li{font-size:13.5px;line-height:1.85;}
+  .lead{color:var(--sub);font-size:13px;line-height:1.9;}
+  a{color:var(--accent2);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;}
+  .btn{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-weight:700;font-size:14px;padding:12px 20px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text);}
+  ol.steps{padding-left:22px;}
+  ol.steps>li{margin-bottom:14px;}
+  .shotph{margin:10px 0;border:1.5px dashed var(--sub);border-radius:10px;min-height:120px;
+    display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px;
+    background:rgba(255,255,255,.03);text-align:center;padding:12px;}
+  .warnbox{background:#241f10;border:1px solid #4d4420;border-radius:10px;padding:12px 14px;margin:12px 0;}
+  .warnbox p,.warnbox li{color:#f2e3b3;}
+  pre#promptText{background:#0a1416;border:1px solid var(--line);border-radius:10px;padding:14px;
+    font-size:12px;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:480px;overflow-y:auto;
+    font-family:ui-monospace,Menlo,Consolas,monospace;}
+  #copyMsg{font-size:12px;color:var(--accent);margin-left:10px;}
+  .small{font-size:11.5px;color:var(--sub);line-height:1.8;}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:12px;}
+  code{background:#0a1416;padding:1px 5px;border-radius:5px;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 字幕シアター・キット</h1>
+  <p class="lead">自分のAI（ChatGPT／Gemini／Claudeなど）を使って、好きなYouTube動画に「音声と照合した韓日字幕」を作り、専用プレイヤーで観るためのキットです。字幕そのものではなく「作り方」を配る形なので、作る動画は自分で自由に選べます。</p>
+  <div class="card">
+    <p style="margin:0">まず見本を見るとイメージが掴めます：<br>
+    ▶ <a href="./">見本：[TXT-LOG] YEONJUN IN U.S. の字幕シアター</a>（公式韓国語字幕647行を音声と照合し、13行を直したもの）</p>
+  </div>
+
+  <h2>使い方マニュアル</h2>
+  <h3>準備するもの</h3>
+  <ul>
+    <li>AIのアカウント（ChatGPT／Gemini／Claudeなど。無料プランでも試せますが、長い動画は有料プランの方が安定します）</li>
+    <li>字幕を付けたいYouTube動画のリンク</li>
+    <li>このページからダウンロードする「プレイヤー雛形」（下のボタン）</li>
+  </ul>
+
+  <h3>手順</h3>
+  <ol class="steps">
+    <li><strong>プレイヤー雛形を保存する</strong><br>
+      下の「プレイヤー雛形をダウンロード」から <code>player-template.html</code> を保存します。
+      <br><a class="btn" href="player-template.html" download>プレイヤー雛形をダウンロード</a></li>
+    <li><strong>プロンプトを自分のAIに貼る</strong><br>
+      このページの下にある「AIへの指示プロンプト」を全文コピーして、自分のAIのチャットに貼ります。そのとき、プロンプト内の「対象動画」の所に、作りたい動画のURLを入れてください（URLを別途メッセージで送っても構いません）。
+      <figure class="shotph">【スクショ予定：プロンプトをAIに貼った画面】</figure></li>
+    <li><strong>AIに材料を渡す</strong><br>
+      AIが動画の字幕や音声に直接アクセスできる場合は、そのまま作業が進みます。<br>
+      <strong>アクセスできないと言われた場合</strong>は、代替手順として：YouTubeの動画ページで「…（その他）」→「文字起こしを開く」から韓国語字幕のテキストをコピーし、時刻ごとAIに貼ってください。字幕自体がない動画は、残念ながらこのキットでは作れないことがあります（その場合は「作れない」と正直に報告するよう、プロンプトに書いてあります）。</li>
+    <li><strong>返ってきたJSONをファイルに保存する</strong><br>
+      AIが字幕データをJSON形式で返してくるので、<strong>JSONの部分だけ</strong>をコピーしてテキストファイルに貼り、名前を <code>subtitles.json</code> にして保存します（パソコンならメモ帳／テキストエディット、スマホならメモアプリ→ファイル保存でも可）。説明文まで一緒に貼らないのがコツです。
+      <figure class="shotph">【スクショ予定：JSONをコピーして保存する画面】</figure></li>
+    <li><strong>プレイヤーを開く（開き方の注意）</strong><br>
+      保存した <code>player-template.html</code> を開きます。ただし、ファイルを直接開く（アドレスが file:// で始まる開き方）と、YouTubeの仕様で<strong>「エラー153」</strong>が出て動画が再生できないことがあります。その場合は、httpsで始まるページとして開いてください（例：自分用のホームページスペースやGitHub Pagesに置く／パソコンでローカルサーバ経由で開く）。このキットのページと同じ場所に置くのが一番簡単です。</li>
+    <li><strong>動画と字幕を読み込む</strong><br>
+      プレイヤー上部に動画のURLを貼って「動画を読み込む」を押し、次に字幕ファイル（<code>subtitles.json</code>、またはSRTファイル）を選択します。SRTの場合は「韓国語＋日本語（交互の行）／韓国語のみ／日本語のみ」を合わせて選んでください。
+      <figure class="shotph">【スクショ予定：プレイヤーで動画と字幕を読み込んだ画面】</figure></li>
+    <li><strong>観る</strong><br>
+      再生すると字幕が同期してハイライトされます。「韓国語／両方／日本語」の切替、字幕の行をタップしての場面ジャンプができます。字幕を手でスクロールすると自動追従が止まり、「今の再生位置に戻る」ボタンが出ます。</li>
+  </ol>
+
+  <h3>うまくいかないとき</h3>
+  <div class="card">
+    <p><strong>AIが「動画を直接見られない」と言う</strong><br>
+    AIの種類やプランによっては、URLを渡しても字幕・音声を取得できません。手順3の代替手順（文字起こしテキストを貼る）を試してください。それでも無理な動画はあります。</p>
+    <p><strong>JSONがエラーになる／途中で切れている</strong><br>
+    長い動画ではAIの返答が途中で切れることがあります。「後半だけ続きを出力して」と頼むか、動画を前半・後半に分けて作ってください。また、JSONの前後に説明文が混ざると読み込めません。JSON部分だけを保存し直してください。</p>
+    <p><strong>字幕のタイミングがずれる</strong><br>
+    材料にした字幕の種類（自動字幕など）によっては、行の開始時刻が数秒ずれることがあります。大きくずれる場合は、AIに「全体を○秒ずらして」と頼むか、短い動画で試してください。</p>
+    <p><strong>エラー153が出る</strong><br>
+    動画プレイヤーの設定エラーで、主な原因は file:// で開いていることです。手順5の通り、httpsのページとして開き直してください。それでも出る場合は、その動画自体が埋め込み再生を許可していない可能性があります（その動画はYouTubeで開いて観てください）。</p>
+    <p><strong>SRTが読み込めない</strong><br>
+    通常のSRT形式（番号／時刻行／本文）かを確認してください。対応しているのは、韓国語のみ・日本語のみ・韓国語と日本語が交互に並ぶ行の3パターンです。それ以外の形式（話者名だけの行が多い等）は読み取れないことがあります。</p>
+  </div>
+
+  <h2>バラエティ・複数人の動画での注意点</h2>
+  <div class="warnbox">
+    <ul style="margin:0;padding-left:20px;">
+      <li>声が被ると認識が混ざり、<strong>誰の発話かを取り違える</strong>ことがあります</li>
+      <li>笑い声・歓声・BGM・効果音で発話が隠れて、聞き取れない所が出ます</li>
+      <li>早口・言い淀み・スラングは誤認しやすいです</li>
+      <li>画面のテロップと実際の発話が違うことがあります（テロップは要約・演出の場合あり）</li>
+      <li>字幕のタイミングがずれる行が出ることがあります</li>
+    </ul>
+  </div>
+  <p>だからこそ、このキットの原則は「<strong>確定できない行は印を付けて残す。無理に埋めない</strong>」です。プロンプトにもその作法が入っています。使い方のコツ：人数が多い動画はまず短いものから試すこと。長編バラエティは「大事な場面だけ」の字幕を作るのでも十分役に立ちます。</p>
+
+  <h2>AIへの指示プロンプト（全文）</h2>
+  <p>下の全文をコピーして、自分のAIに貼ってください。<button class="btn ghost" id="copyBtn" type="button">プロンプトをコピー</button><span id="copyMsg"></span></p>
+  <pre id="promptText"># 字幕シアター・キット｜AIへの指示プロンプト
+
+下の「ここから」〜「ここまで」をコピーして、自分のAI（ChatGPT／Gemini／Claudeなど）に貼り、対象のYouTube動画のURLを一緒に渡してください。
+
+---
+
+【ここから】
+
+あなたは韓国語のYouTube動画に、日本語の字幕を付ける作業を手伝ってください。目的は「公式字幕や自動翻訳の誤りを減らし、話し手の温度が伝わる字幕」を作ることです。最後に、指定のJSON形式で字幕データを出力してください。
+
+## 対象動画
+（ここにYouTube動画のURLを貼る）
+
+## 手順1：韓国語字幕の材料を集める
+次の優先順で、韓国語の原文（時刻付き）を用意してください。
+1. 公式の手動字幕（韓国語）がある場合はそれを使う
+2. なければYouTubeの自動字幕（韓国語）を使う
+3. それもなければ、音声認識の書き起こしを使う
+
+※ あなたが動画・字幕・音声に直接アクセスできない場合は、できないと正直に言ってください。その場合は、私が字幕テキストを貼るので、それを材料にしてください。アクセスできないのに、できたふりをしないでください。
+
+## 手順2：音声と照合する（誤りを直すときの作法）
+- 公式字幕（または自動字幕）と音声で食い違いがありそうな所は、複数の手がかり（音声の聞き取り、文脈、前後の流れ）が一致した場合だけ直してください。1つの手がかりだけで断定しないでください。
+- 聞き取れない所、確信が持てない所は、勝手に補わないでください。その行は元の字幕のままにして、&quot;uncertain&quot;: true と、その理由を &quot;note&quot; に書いてください。
+- 直した行は「fixed&quot;: true にして、元の公式字幕の文を &quot;ko_official&quot; に残し、直した理由を &quot;note&quot; に書いてください。
+- 意味が変わらない程度の表記ゆれや語尾の差は、元の字幕のままで構いません。
+
+## 手順2.5：複数人・バラエティ動画の場合の注意
+対象が複数人の動画やバラエティ番組の場合、次が起こりやすいので、特に慎重に扱ってください。
+- 声が被ると認識が混ざり、誰の発話かを取り違えることがある（話者の取り違えは、そのまま訳すと意味が逆になることもある）
+- 笑い声・歓声・BGM・効果音で発話が隠れ、聞き取れない所が出る
+- 早口・言い淀み・スラングは誤認しやすい
+- 画面のテロップと実際の発話が違うことがある（テロップは要約や演出の場合がある。テロップを発話として書き起こさない）
+- 字幕のタイミングがずれる行が出ることがある
+だからこそ、この形式の原則が大事です：**確定できない行は &quot;uncertain&quot;: true の印を付けて残し、無理に埋めない**。話者が特定できない行は、note に「話者不明」と書いてください。
+
+## 手順3：日本語に訳す（温度のルール）
+- -습니다／-입니다 → 基本的に丁寧な「です・ます」
+- -어요／-아요 → 柔らかい丁寧語（「〜ですよ」「〜ますね」など、硬くしすぎない）
+- -는데 → 文脈に応じて「〜なんだけど」「〜なんですが」「〜で」と、文をつなぐ感じを残す
+- タメ口はタメ口のまま。話し手の口調の変化（丁寧↔タメ口）を日本語でも消さない
+- 感嘆詞（와、아 등）は、全部を文字にすると読みづらくなる場合は間引いてよい
+- 言葉の意味が文脈で決まる場合は、直訳より文脈に合う訳を優先する（例：メイクの場面の「얼굴」は「顔」より「メイク」と訳す方が自然なことがある）
+- メンバー同士の呼び方・距離感・関係性が伝わる訳にする。固有名詞や曲名は公式表記に合わせる
+- 1行は字幕として読みやすい長さにする。長い場合は意味の切れ目で分ける
+
+## 手順4：出力形式
+字幕データは、次の形式のJSONだけを出力してください（説明文はJSONの外に分けて書いてください）。
+
+```json
+[
+  {&quot;start&quot;: 1.5, &quot;end&quot;: 3.2, &quot;ko&quot;: &quot;오, 됐다&quot;, &quot;ja&quot;: &quot;お、できた&quot;},
+  {&quot;start&quot;: 188.6, &quot;end&quot;: 190.8, &quot;ko&quot;: &quot;내가 갈 수 있어요?&quot;, &quot;ja&quot;: &quot;僕、行ってもいいですか？&quot;, &quot;fixed&quot;: true, &quot;ko_official&quot;: &quot;내일 갈 수 있어요?&quot;, &quot;note&quot;: &quot;音声は「내가（僕が）」。公式字幕の「내일（明日）」は誤り&quot;},
+  {&quot;start&quot;: 240.0, &quot;end&quot;: 242.5, &quot;ko&quot;: &quot;（元の字幕の文）&quot;, &quot;ja&quot;: &quot;（訳）&quot;, &quot;uncertain&quot;: true, &quot;note&quot;: &quot;音声が小さく聞き取りを確定できなかったため公式字幕のまま&quot;}
+]
+```
+
+- start／end は秒（小数可）。行は時刻順に並べる
+- ko は照合後の韓国語、ja は日本語訳
+- fixed、ko_official、uncertain、note は該当する行だけに付ける（任意項目）
+
+## 最後に
+- 直した行の数、確定できなかった行の数と場所を、JSONとは別に報告してください。
+- 分からない所は「分からない」と正直に報告してください。分からない所を、それらしく埋めることが一番いけないことです。
+
+【ここまで】
+
+---
+
+## 補足（AIに貼る前のメモ）
+- AIの種類やプランによっては、動画のURLを渡しても字幕や音声を直接取得できないことがあります。その場合は、YouTubeの「文字起こしを開く」等でコピーした韓国語字幕テキストを、プロンプトと一緒に貼ってください。
+- 出来上がりの精度は、使うAIと動画の音質（BGM、複数人の同時発話など）によって変わります。大事な場面ほど、元の音声と聞き比べて確認してください。
+- 使い方のコツ：人数が多い動画は、まず短い動画から試すのがおすすめです。長編のバラエティは「大事な場面だけ」の字幕を作るのでも十分役に立ちます。
+</pre>
+
+  <h2>注意書き（正直なところ）</h2>
+  <ul>
+    <li>AIの種類によっては、動画の字幕・音声を直接取得できない場合があります。その場合はマニュアルの代替手順を使ってください。</li>
+    <li>字幕の精度は、使うAIと動画の音質によって変わります。確認できた所と推測の所を区別する作法はプロンプトに入っていますが、大事な場面は元の音声と聞き比べてください。</li>
+    <li>この字幕は、公式字幕をもとにAIが音声と照合し、翻訳したものです。公式字幕ではありません。学習用の目安として使ってください。</li>
+    <li>動画は公式の埋め込みプレイヤーで再生します。動画そのものをダウンロード・再配布するものではありません。</li>
+  </ul>
+
+  <footer>
+    <p class="small">字幕シアター・キット｜見本：<a href="./">YEONJUN IN U.S. 字幕シアター</a>／プレイヤー雛形：<a href="player-template.html" download>player-template.html</a></p>
+  </footer>
+</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', function(){
+  var text = document.getElementById('promptText').textContent;
+  var msg = document.getElementById('copyMsg');
+  function done(){ msg.textContent = 'コピーしました'; setTimeout(function(){ msg.textContent=''; }, 3000); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){ msg.textContent = 'コピーできませんでした。長押しで選択してください'; }
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>字幕シアター・プレイヤー（雛形）</title>
+<style>
+  :root{
+    --bg:#0d1517; --panel:#132022; --card:#182a2d; --line:#24403f;
+    --text:#eef7f5; --sub:#9fc4bd; --accent:#16b5a3; --accent2:#45bdf2;
+    --warn:#ffd166; --err:#ff8fa3;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;}
+  #app{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;}
+  header{padding:10px 14px 6px;}
+  header h1{font-size:14px;margin:0;line-height:1.5;font-weight:700;}
+  header p{font-size:11px;color:var(--sub);margin:2px 0 0;line-height:1.6;}
+  #loader{flex:none;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);}
+  #loader .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+  #loader .row:last-child{margin-bottom:0;}
+  #loader label{font-size:11px;color:var(--sub);min-width:64px;}
+  #vidInput{flex:1;min-width:180px;background:#0a1416;border:1px solid var(--line);border-radius:8px;
+    color:var(--text);font-size:13px;padding:9px 10px;}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);
+    font-size:13px;padding:9px 14px;border-radius:8px;cursor:pointer;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  #subFile{font-size:12px;color:var(--sub);max-width:100%;}
+  #srtKind{font-size:12px;background:#0a1416;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;}
+  #status{flex:none;font-size:12px;line-height:1.6;padding:7px 14px;display:none;}
+  #status.ok{display:block;background:#12312a;color:#a9e8c9;}
+  #status.ng{display:block;background:#3a1620;color:var(--err);}
+  #notice{flex:none;font-size:11px;line-height:1.7;color:var(--warn);padding:7px 14px;background:#241f10;border-bottom:1px solid var(--line);}
+  #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none;}
+  #playerWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  #playerEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--sub);font-size:13px;padding:20px;text-align:center;line-height:1.8;}
+  #controls{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--panel);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap;}
+  .seg{display:flex;background:#0a1416;border:1px solid var(--line);border-radius:999px;overflow:hidden;}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--sub);
+    font-size:13px;padding:8px 14px;cursor:pointer;}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:700;}
+  #ytLink{margin-left:auto;font-size:12px;color:var(--accent2);text-decoration:none;display:none;}
+  #subsWrap{position:relative;flex:1;min-height:0;}
+  #subs{height:100%;overflow-y:auto;padding:10px 12px 90px;scroll-behavior:auto;}
+  #subsEmpty{padding:24px 16px;color:var(--sub);font-size:13px;line-height:1.9;}
+  .cue{padding:9px 10px;border-radius:10px;margin-bottom:6px;cursor:pointer;border:1px solid transparent;border-left:4px solid transparent;}
+  .cue:active{background:var(--card);}
+  .cue .t{font-size:10px;color:var(--sub);letter-spacing:.04em;margin-bottom:2px;}
+  .cue .ko{font-size:14px;line-height:1.55;color:#cfe6e1;}
+  .cue .ja{font-size:15px;line-height:1.6;margin-top:2px;}
+  .cue.active{background:var(--card);border-color:var(--accent);border-left:4px solid var(--accent2);}
+  .cue.active .ja{font-weight:700;}
+  body[data-mode="ko"] .cue .ja{display:none;}
+  body[data-mode="ja"] .cue .ko{display:none;}
+  #backBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;
+    display:none;appearance:none;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    font-size:14px;font-weight:700;padding:12px 20px;border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);}
+  #backBtn.show{display:block;}
+  footer{flex:none;padding:8px 14px;font-size:10.5px;color:var(--sub);line-height:1.6;
+    border-top:1px solid var(--line);background:var(--panel);}
+  .vmark{display:inline-block;margin-left:6px;padding:0 5px;border-radius:6px;background:#2e7d5b;color:#fff;font-size:9px;vertical-align:1px;}
+  .umark{display:inline-block;margin-left:6px;padding:0 5px;border-radius:6px;background:#5a5a3a;color:#fff;font-size:9px;vertical-align:1px;}
+  .legend{flex:none;padding:7px 14px;font-size:10.5px;color:var(--sub);line-height:1.6;background:var(--panel);border-bottom:1px solid var(--line);}
+  .legend .vmark,.legend .umark{margin-left:0;margin-right:2px;}
+</style>
+</head>
+<body data-mode="both">
+<div id="app">
+  <header>
+    <h1>🎬 字幕シアター・プレイヤー（雛形）</h1>
+    <p>観たい動画のURLと、AIに作ってもらった字幕ファイル（JSON／SRT）を読み込むと、動画と字幕が同期して流れます。</p>
+  </header>
+  <div id="notice">⚠️ 開き方の注意：このファイルをパソコンやスマホに保存して直接開く（file://）と、YouTubeの仕様で「エラー153」が出て動画が再生できないことがあります。その場合は、httpsで始まるページとして開いてください（例：自分用のホームページスペースに置く／ローカルサーバ経由で開く）。</div>
+  <div id="loader">
+    <div class="row">
+      <label for="vidInput">動画</label>
+      <input id="vidInput" type="text" placeholder="YouTubeのURL、または動画ID">
+      <button class="btn primary" id="loadVidBtn" type="button">動画を読み込む</button>
+    </div>
+    <div class="row">
+      <label for="subFile">字幕</label>
+      <input id="subFile" type="file" accept=".json,.srt,application/json,text/plain">
+      <select id="srtKind" title="SRTファイルの種類">
+        <option value="both">SRT：韓国語＋日本語（交互の行）</option>
+        <option value="ko">SRT：韓国語のみ</option>
+        <option value="ja">SRT：日本語のみ</option>
+      </select>
+    </div>
+  </div>
+  <div id="status"></div>
+  <div id="playerWrap"><div id="player"></div><div id="playerEmpty">上に動画のURLを貼って「動画を読み込む」を押してください</div></div>
+  <div id="controls">
+    <div class="seg" id="modeSeg">
+      <button data-m="ko">韓国語</button>
+      <button data-m="both" class="on">両方</button>
+      <button data-m="ja">日本語</button>
+    </div>
+    <a id="ytLink" href="#" target="_blank" rel="noopener">YouTubeで開く ↗</a>
+  </div>
+  <div class="legend"><span class="vmark">音声確認済</span>＝音声を複数の認識方式と照合し、公式字幕と違っていた所を直した行です。<span class="umark">要確認</span>＝聞き取りを確定できなかったため、公式字幕のままにしている行です。</div>
+  <div id="subsWrap">
+    <div id="subs"><div id="subsEmpty">字幕ファイル（JSONまたはSRT）を読み込むと、ここに字幕が並びます。字幕の行をタップすると、その場面へジャンプします。字幕エリアを手でスクロールすると自動追従が止まり、「今の再生位置に戻る」ボタンが出ます。</div></div>
+    <button id="backBtn" type="button">今の再生位置に戻る ↓</button>
+  </div>
+  <footer>この字幕は、公式字幕をもとにAIが音声と照合し、翻訳したものです。公式字幕ではありません。動画は公式の埋め込みプレイヤーで再生しています。</footer>
+</div>
+<script>
+var subsEl = document.getElementById('subs');
+var backBtn = document.getElementById('backBtn');
+var statusEl = document.getElementById('status');
+var CUES = [];
+var currentIdx = -1;
+
+function setStatus(msg, ok){
+  statusEl.textContent = msg;
+  statusEl.className = ok ? 'ok' : 'ng';
+}
+function fmt(t){var m=Math.floor(t/60),s=Math.floor(t%60);return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+
+/* ---------- 動画IDの抽出 ---------- */
+function parseVideoId(v){
+  if(!v) return null;
+  v = String(v).trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  var m = v.match(/[?&]v=([A-Za-z0-9_-]{11})/) ||
+          v.match(/youtu\.be\/([A-Za-z0-9_-]{11})/) ||
+          v.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+/* ---------- YouTube IFrame API ---------- */
+var ytReady = false, pendingVideoId = null;
+var tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+function onYouTubeIframeAPIReady(){
+  ytReady = true;
+  if(pendingVideoId){ createPlayer(pendingVideoId); pendingVideoId = null; }
+}
+function createPlayer(id){
+  document.getElementById('playerEmpty').style.display = 'none';
+  if(window.__player && __player.loadVideoById){
+    __player.loadVideoById(id);
+  } else {
+    window.__player = new YT.Player('player', {
+      videoId: id,
+      playerVars: {rel:0, playsinline:1},
+      events: {}
+    });
+  }
+  var link = document.getElementById('ytLink');
+  link.href = 'https://www.youtube.com/watch?v=' + id;
+  link.style.display = 'inline';
+}
+document.getElementById('loadVidBtn').addEventListener('click', function(){
+  var id = parseVideoId(document.getElementById('vidInput').value);
+  if(!id){ setStatus('動画のURLまたはIDを読み取れませんでした。YouTubeの動画ページのURLをそのまま貼ってください。', false); return; }
+  setStatus('動画を読み込みました（ID: ' + id + '）', true);
+  if(ytReady) createPlayer(id); else pendingVideoId = id;
+});
+document.getElementById('vidInput').addEventListener('keydown', function(ev){
+  if(ev.key === 'Enter'){ document.getElementById('loadVidBtn').click(); }
+});
+
+/* ---------- 字幕の描画 ---------- */
+function renderCues(){
+  subsEl.innerHTML = '';
+  currentIdx = -1;
+  CUES.forEach(function(c, i){
+    var d = document.createElement('div'); d.className = 'cue'; d.id = 'cue' + i; d.dataset.start = c.s;
+    d.innerHTML = '<div class="t">' + fmt(c.s) + '</div><div class="ko"></div><div class="ja"></div>';
+    var tEl = d.querySelector('.t');
+    if(c.v){ var vb = document.createElement('span'); vb.className = 'vmark'; vb.textContent = '音声確認済'; tEl.appendChild(vb); }
+    if(c.u){ var ub = document.createElement('span'); ub.className = 'umark'; ub.textContent = '要確認'; tEl.appendChild(ub); }
+    d.querySelector('.ko').textContent = c.ko || '';
+    d.querySelector('.ja').textContent = c.ja || '';
+    d.addEventListener('click', function(){
+      if(window.__player && __player.seekTo){ __player.seekTo(c.s, true); __player.playVideo(); }
+      setFollow(true); scrollToCue(i, true);
+    });
+    subsEl.appendChild(d);
+  });
+}
+
+/* ---------- 表示モード切替 ---------- */
+document.getElementById('modeSeg').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#modeSeg button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on'); document.body.dataset.mode = b.dataset.m;
+});
+
+/* ---------- 自動追従の制御 ---------- */
+var follow = true, programmatic = false, progTimer = null, progTarget = null, lastProgEnd = 0;
+function setFollow(v){ follow = v; backBtn.classList.toggle('show', !v); }
+function scrollToCue(i, smooth){
+  var el = document.getElementById('cue' + i); if(!el) return;
+  var target = Math.max(0, el.offsetTop - subsEl.clientHeight * 0.32);
+  progTarget = target; programmatic = true;
+  subsEl.scrollTo({top: target, behavior: smooth ? 'smooth' : 'auto'});
+  clearTimeout(progTimer);
+  progTimer = setTimeout(function(){ programmatic = false; progTarget = null; lastProgEnd = Date.now(); }, smooth ? 2500 : 150);
+}
+subsEl.addEventListener('scroll', function(){
+  if(programmatic){
+    if(progTarget !== null && Math.abs(subsEl.scrollTop - progTarget) < 6){
+      programmatic = false; progTarget = null; clearTimeout(progTimer); lastProgEnd = Date.now();
+    }
+    return;
+  }
+  if(Date.now() - lastProgEnd < 500) return;
+  if(follow) setFollow(false);
+}, {passive:true});
+backBtn.addEventListener('click', function(){
+  setFollow(true);
+  if(currentIdx >= 0) scrollToCue(currentIdx, true);
+});
+
+/* ---------- 再生位置の追跡 ---------- */
+function findIdx(t){
+  var lo = 0, hi = CUES.length - 1, ans = -1;
+  while(lo <= hi){ var mid = (lo + hi) >> 1;
+    if(CUES[mid].s <= t){ ans = mid; lo = mid + 1; } else { hi = mid - 1; } }
+  return ans;
+}
+setInterval(function(){
+  if(!(window.__player && __player.getCurrentTime)) return;
+  var t = __player.getCurrentTime();
+  var idx = findIdx(t);
+  if(idx !== currentIdx && idx >= 0){
+    if(currentIdx >= 0){ var old = document.getElementById('cue' + currentIdx); if(old) old.classList.remove('active'); }
+    currentIdx = idx;
+    var el = document.getElementById('cue' + idx); if(el) el.classList.add('active');
+    if(follow) scrollToCue(idx, false);
+  }
+}, 250);
+
+/* ---------- 字幕ファイルの読み込み ---------- */
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function normalizeJson(data){
+  var arr = null;
+  if(Array.isArray(data)) arr = data;
+  else if(data && Array.isArray(data.lines)) arr = data.lines;
+  else if(data && Array.isArray(data.subtitles)) arr = data.subtitles;
+  else if(data && Array.isArray(data.cues)) arr = data.cues;
+  if(!arr) return null;
+  var out = [];
+  for(var i = 0; i < arr.length; i++){
+    var c = arr[i]; if(!c || typeof c !== 'object') continue;
+    var s = (c.start !== undefined) ? num(c.start) : num(c.s);
+    var e = (c.end !== undefined) ? num(c.end) : num(c.e);
+    out.push({ s: s, e: e, ko: c.ko || '', ja: c.ja || '', v: !!c.fixed, u: !!c.uncertain });
+  }
+  out.sort(function(a, b){ return a.s - b.s; });
+  return out.length ? out : null;
+}
+function srtTime(str){
+  var m = String(str).trim().match(/(\d+):(\d{1,2}):(\d{1,2})[.,](\d{1,3})/);
+  if(!m) return null;
+  return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
+}
+function parseSrt(text, kind){
+  var blocks = String(text).replace(/\r\n?/g, '\n').split(/\n\s*\n/);
+  var out = [];
+  for(var i = 0; i < blocks.length; i++){
+    var lines = blocks[i].split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x !== ''; });
+    if(!lines.length) continue;
+    if(/^\d+$/.test(lines[0])) lines.shift();
+    if(!lines.length || lines[0].indexOf('-->') < 0) continue;
+    var parts = lines[0].split('-->');
+    var s = srtTime(parts[0]), e = srtTime(parts[1] || '');
+    if(s === null) continue;
+    var body = lines.slice(1);
+    if(!body.length) continue;
+    var ko = '', ja = '';
+    if(kind === 'ko'){ ko = body.join(' '); }
+    else if(kind === 'ja'){ ja = body.join(' '); }
+    else { ko = body[0]; ja = body.slice(1).join(' '); }
+    out.push({ s: s, e: (e === null ? s : e), ko: ko, ja: ja, v: false, u: false });
+  }
+  out.sort(function(a, b){ return a.s - b.s; });
+  return out.length ? out : null;
+}
+document.getElementById('subFile').addEventListener('change', function(ev){
+  var f = ev.target.files && ev.target.files[0];
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var text = String(reader.result || '');
+    var name = (f.name || '').toLowerCase();
+    var cues = null, err = '';
+    try {
+      if(name.endsWith('.json') || text.trim().charAt(0) === '{' || text.trim().charAt(0) === '['){
+        cues = normalizeJson(JSON.parse(text));
+        if(!cues) err = 'JSONは読み込めましたが、字幕の行（start／ko／ja の配列）が見つかりませんでした。AIに出力形式を確認して作り直してもらってください。';
+      } else {
+        cues = parseSrt(text, document.getElementById('srtKind').value);
+        if(!cues) err = 'SRTとして読み取れませんでした。時刻行（00:00:01,000 --> 00:00:03,000）を含む通常のSRT形式かを確認してください。';
+      }
+    } catch(e){
+      err = 'ファイルを読み取れませんでした（' + e.message + '）。AIが返したJSONの場合は、JSONだけをコピーして保存できているか確認してください。';
+    }
+    if(cues){
+      CUES = cues;
+      renderCues();
+      setFollow(true);
+      setStatus('字幕を読み込みました：' + cues.length + '行', true);
+    } else {
+      setStatus(err, false);
+    }
+  };
+  reader.onerror = function(){ setStatus('ファイルの読み込みに失敗しました。', false); };
+  reader.readAsText(f, 'UTF-8');
+});
+</script>
+</body>
+</html>
